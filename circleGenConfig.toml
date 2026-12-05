@@ -73,7 +73,7 @@ SAFETY_BURN_OFF_Y_DISTANCE = 50.0
                             # mm, Y distance moved during wire burn-off
 
 
-CUTTING_TEMP = 10            # %, temperature setting while cutting
+CUTTING_TEMP = 11            # %, temperature setting while cutting
 BURN_OFF_TEMP = 26           # %, temperature setting for coating burn-off
 
 TEMP_SET_TIME = 4            # s, wait for temperature to reach target
