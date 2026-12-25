@@ -1,38 +1,18 @@
 """
 generator_adapter.py
 
-Bridge between the app and circleGen6_2.py (your real hot-wire circle
-cutting G-code generator). This is the only file that needs to change
-if you swap in a newer/different version of your generator script.
+Bridge between the app (main.py) and the G-code generator scripts.
 
-HOW THIS WORKS
---------------
-circleGen6_2.py is written as a script: all of its settings are plain
-ALL_CAPS module-level variables (CIRCLE_DIAMETER, PLANE_WIDTH, PATTERN,
-...) and its generate_gcode() function reads those variables directly
-instead of taking arguments.
+The generator scripts keep their settings in ALL_CAPS module-level
+variables, and their generate_gcode() function reads those directly and
+returns (gcode, stats).
 
-So, for every job, this adapter:
-  1. Reloads circleGen6_2 fresh, so nothing left over from a previous
-     job leaks into the next one - every generate starts from
-     circleGen_config.toml's external defaults.
-  2. Overwrites whichever of its variables the operator changed in the
-     app's parameter table (config.toml decides which ones show up).
-  3. Calls its generate_gcode() and saves the resulting G-code to disk.
-  4. Hands back the stats dict circleGen6_2.py already computes (circle
-     count, window count, etc.) so the app can show it in the log.
-
-TO ADD A NEW ADJUSTABLE VARIABLE TO THE APP:
-You do NOT need to touch this file. Just add it to config.toml's
-[[variables.fields]] list, using the EXACT variable name from
-circleGen6_2.py (e.g. "SEVER_DISTANCE", "ARC_STOP_ANGLE", "RAIL_LENGTH",
-"PATTERN", ...). This file picks it up automatically. See the comment
-block at the top of config.toml for the full list of variable names
-available in circleGen6_2.py.
-
-TO UPDATE TO A NEWER circleGen SCRIPT:
-Drop the new file into this folder and change the import line below
-(and the filename check in generate_gcode) to match its filename.
+For every job, this adapter:
+  1. Reloads the generator script, so nothing left over from a previous
+     job leaks into the next one.
+  2. Overwrites the variables passed in from the app.
+  3. Calls the script's generate_gcode() and saves the G-code to disk.
+  4. Returns the stats dict so the app can show it in the log.
 """
 
 import importlib
@@ -40,27 +20,45 @@ import sys
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-import circleGen8_1 as generator
 
-def generate_gcode(values: dict, output_path: str) -> dict:
+# Script file names, without the ".py"
+CIRCLE_SCRIPT = "circleGen8_1"
+RECT_SCRIPT = "rectGen1_1"
+
+
+def generate_gcode_circles(values: dict, output_path: str) -> dict:
     """
-    Generate a G-code file using circleGen6_2.py.
+    Generate a G-code file for circles.
 
-    values: dict mapping circleGen6_2 variable name -> new value
-            (comes straight from the app's parameter table)
+    values: dict mapping script variable name -> new value
     output_path: full path to the .gcode file to write
 
-    Returns the `stats` dict circleGen6_2.generate_gcode() produces,
-    so the app can log a human-readable summary.
+    Returns the script's `stats` dict.
     """
-    importlib.reload(generator)  # always start from circleGen_config.toml defaults
+    return _generate(CIRCLE_SCRIPT, values, output_path)
+
+
+def generate_gcode_rects(values: dict, output_path: str) -> dict:
+    """
+    Generate a G-code file for rectangles.
+
+    Same arguments and return value as generate_gcode_circles().
+    """
+    return _generate(RECT_SCRIPT, values, output_path)
+
+
+def _generate(script_name: str, values: dict, output_path: str) -> dict:
+    # Imported here rather than at the top of the file, so a missing or
+    # broken script only affects its own shape, not the whole app.
+    generator = importlib.import_module(script_name)
+    importlib.reload(generator)  # always start from the script's defaults
 
     for name, value in values.items():
         if not hasattr(generator, name):
             raise ValueError(
-                f"'{name}' is not a variable in circleGen. Check the "
-                f"spelling in the app configuration against the ALL_CAPS variable "
-                f"names supported by circleGen."
+                f"'{name}' is not a variable in {script_name}. Check the "
+                f"spelling in the app configuration against the ALL_CAPS "
+                f"variable names in that script."
             )
         setattr(generator, name, value)
 

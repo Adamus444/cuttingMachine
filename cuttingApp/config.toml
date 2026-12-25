@@ -26,7 +26,7 @@ homing_command = "$H"
 #
 # ============================================================
 
-[[variables.fields]]
+[[variables.shared.fields]]
 name = "BLOCK_WIDTH"
 label = "Szerokość materaca (mm)"
 default = 1000.0
@@ -34,7 +34,7 @@ type = "float"
 min = 950
 max = 1210
 
-[[variables.fields]]
+[[variables.shared.fields]]
 name = "ROWS_PER_WINDOW"
 label = "Ilość rzedów / pchnięcie"
 default = 1
@@ -42,50 +42,63 @@ type = "int"
 min = 1
 max = 1
 
-[[variables.fields]]
+[[variables.circles.fields]]
 name = "CIRCLE_DIAMETER"
 label = "Średnica koła (mm)"
 default = 90.0
 type = "float"
 max = 100
 
-[[variables.fields]]
+[[variables.circles.fields]]
 name = "DIAMETER_OPTIONS"
-label = "Dostępne średnice wypełniające margines (mm, po przecinku)"
+label = "Dostępne średnice wypełniające (mm, po przecinku)"
 default = "80, 70, 60, 50"
 type = "list"
 
-[[variables.fields]]
+[[variables.shared.fields]]
 name = "FEED_RATE"
 label = "Prędkość cięcia (mm/min)"
 default = 170
 type = "int"
 
-[[variables.fields]]
+[[variables.shared.fields]]
 name = "TRAVEL_RATE"
 label = "Prędkość przejazdu przez powietrze (mm/min)"
 default = 400
 type = "int"
 
-[[variables.fields]]
+[[variables.shared.fields]]
 name = "Z_FEED_RATE"
 label = "Prędkość osi Z (mm/min)"
 default = 150
 type = "int"
 
-[[variables.fields]]
+[[variables.shared.fields]]
 name = "MATERIAL_LENGTH"
 label = "Długość materaca (mm)"
 default = 2000.0
 type = "float"
 max = 2100
 
-[[variables.fields]]
+[[variables.shared.fields]]
 name = "LEAVE_UNCUT"
 label = "Zostawić niepocięte (mm)"
 default = 300.0
 type = "float"
 
+[[variables.rects.fields]]
+name = "RECT_WIDTH"
+label = "Szerokość prostokąta (mm)"
+default = 200.0
+type = "float"
+max = 1000
+
+[[variables.rects.fields]]
+name = "RECT_HEIGHT"
+label = "Długość prostokąta (mm)"
+default = 120.0
+type = "float"
+max = 200
 
 
 # [[variables.fields]]

@@ -1,0 +1,19 @@
+[settings]
+BLOCK_WIDTH = 1010.0        # mm, full width of the foam block (X)
+MATERIAL_LENGTH = 495.0    # mm, total stock length
+
+RAIL_LENGTH = 2131.646      # mm, distance between Y0 and Z0 home switches
+MAX_Z_PUSH = 1839.0          # mm, limits the number of windows 
+
+Y_AXIS_MAX_LIMIT = 280.0     # mm, absolute mechanical Y travel limit
+                             
+
+CUTTING_TEMP = 11            # %, temperature setting while cutting
+BURN_OFF_TEMP = 26           # %, temperature setting for coating burn-off
+
+TEMP_SET_TIME = 4            # s, wait for temperature to reach target
+BURN_OFF_TIME = 10           # s, burn-off dwell time
+
+COOL_DOWN_TIME = 8            # s, cool-down time from the burn-off
+COOL_DOWN_TIME_FROM_CUT_TEMP = 4
+                            # s, cool-down time from cutting temperature

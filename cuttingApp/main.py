@@ -6,8 +6,8 @@ A deliberately simple front end for:
     sending a chosen G-code file to the cutting machine over serial
   - homing / stopping the machine
   - filling in a small table of cutting parameters and generating a
-    fresh G-code file into gcode_files/tmp (via generator_adapter.py
-    -> circleGen6_2.py)
+    fresh G-code file into gcode_files/tmp (via generator_adapter.py),
+    with one tab of parameters for circles and one for rectangles
 
 The operator-facing UI text is in Polish. Code, comments, and
 config.toml's structural comments stay in English so the app is easy
@@ -37,7 +37,7 @@ from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QListWidget, QListWidgetItem, QPushButton, QLabel, QTableWidget,
     QTableWidgetItem, QComboBox, QTextEdit, QMessageBox, QHeaderView,
-    QAbstractItemView, QLineEdit,
+    QAbstractItemView, QLineEdit, QTabBar,
 )
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QShortcut, QKeySequence
@@ -68,6 +68,16 @@ FILE_PREFIX = "\U0001F4C4 "    # 📄
 # Item kinds stored in Qt.UserRole for the sidebar's file browser
 ROLE_KIND = Qt.UserRole
 ROLE_PATH = Qt.UserRole + 1
+
+# Fields in this group are shown on every tab and have a single value.
+SHARED = "shared"
+
+# One entry per parameter tab, in tab order:
+# (key used in config.toml and last_values.json, tab title, generator function)
+MODES = [
+    ("circles", "Koła", generator_adapter.generate_gcode_circles),
+    ("rects", "Prostokąty", generator_adapter.generate_gcode_rects),
+]
 
 
 def load_config():
@@ -289,6 +299,15 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout()
         layout.addWidget(QLabel("Parametry cięcia:"))
 
+        self.mode_tabs = QTabBar()
+        for _key, title, _generate in MODES:
+            self.mode_tabs.addTab(title)
+        # Clicking a tab must take focus, so a cell that is still being
+        # edited gets committed before the table is swapped out.
+        self.mode_tabs.setFocusPolicy(Qt.StrongFocus)
+        self.mode_tabs.currentChanged.connect(self._on_mode_changed)
+        layout.addWidget(self.mode_tabs)
+
         self.var_table = QTableWidget()
         self.var_table.setColumnCount(2)
         self.var_table.setHorizontalHeaderLabels(["Parametr", "Wartość"])
@@ -303,6 +322,7 @@ class MainWindow(QMainWindow):
         self.var_table.setEditTriggers(
             QAbstractItemView.DoubleClicked | QAbstractItemView.EditKeyPressed
         )
+        self._load_variable_values()
         self._populate_variable_table()
         layout.addWidget(self.var_table)
 
@@ -421,23 +441,59 @@ class MainWindow(QMainWindow):
             return ", ".join(str(v) for v in value)
         return str(value)
 
+    def _group_fields(self, group):
+        """Fields of one config.toml group: "shared", "circles" or "rects"."""
+        return self.config.get("variables", {}).get(group, {}).get("fields", [])
+
+    def _groups(self):
+        return [SHARED] + [key for key, _title, _generate in MODES]
+
+    def _load_variable_values(self):
+        """Build the cell text for every field: the last saved value if
+        there is one, otherwise the default from config.toml."""
+        last = load_last_values()
+        self.last_values = {group: last.get(group, {}) for group in self._groups()}
+
+        self.table_texts = {}  # {group: {variable name: cell text}}
+        for group in self._groups():
+            # Older layouts of last_values.json: shared values were saved
+            # under "circles", and before that the whole file was flat.
+            sources = [self.last_values[group]]
+            if group == SHARED:
+                sources.append(last.get("circles", {}))
+            if group in (SHARED, "circles"):
+                sources.append(last)
+
+            texts = {}
+            for field in self._group_fields(group):
+                name = field["name"]
+                value = next((src[name] for src in sources if name in src), field.get("default", ""))
+                texts[name] = self._format_value_for_display(value, field.get("type", "text"))
+            self.table_texts[group] = texts
+        self.mode_index = 0
+
     def _populate_variable_table(self):
-        self.field_defs = self.config.get("variables", {}).get("fields", [])
-        last_values = load_last_values()
-        self.var_table.setRowCount(len(self.field_defs))
-        for row, field in enumerate(self.field_defs):
+        """Fill the table with the shared rows, then the current mode's."""
+        mode = MODES[self.mode_index][0]
+        self.rows = [(group, field) for group in (SHARED, mode) for field in self._group_fields(group)]
+        self.var_table.setRowCount(0)
+        self.var_table.setRowCount(len(self.rows))
+        for row, (group, field) in enumerate(self.rows):
             label_item = QTableWidgetItem(field["label"])
             label_item.setFlags(Qt.ItemIsEnabled)  # read-only label
             self.var_table.setItem(row, 0, label_item)
-
-            name = field["name"]
-            field_type = field.get("type", "text")
-            if name in last_values:
-                display = self._format_value_for_display(last_values[name], field_type)
-            else:
-                display = self._format_value_for_display(field.get("default", ""), field_type)
-            value_item = QTableWidgetItem(display)
+            value_item = QTableWidgetItem(self.table_texts[group][field["name"]])
             self.var_table.setItem(row, 1, value_item)
+
+    def _store_table_texts(self):
+        """Remember what is typed in the table."""
+        for row, (group, field) in enumerate(self.rows):
+            self.table_texts[group][field["name"]] = self.var_table.item(row, 1).text()
+
+    def _on_mode_changed(self, index):
+        self._store_table_texts()
+        self.mode_index = index
+        self._populate_variable_table()
 
     def _format_number(self, value):
         """Drop a pointless trailing '.0' so range messages read
@@ -481,9 +537,16 @@ class MainWindow(QMainWindow):
                 )
 
     def _collect_variable_values(self):
+        """Values to pass to the generator: shared + current mode only."""
+        self._store_table_texts()
+        mode = MODES[self.mode_index][0]
+        return {**self._parse_group(SHARED), **self._parse_group(mode)}
+
+    def _parse_group(self, group):
+        """Parse and validate the values of one group."""
         values = {}
-        for row, field in enumerate(self.field_defs):
-            text = self.var_table.item(row, 1).text().strip()
+        for field in self._group_fields(group):
+            text = self.table_texts[group][field["name"]].strip()
             field_type = field.get("type", "text")
             try:
                 if field_type == "int":
@@ -522,6 +585,10 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Nieprawidłowa wartość", str(e))
             return
 
+        if not values:
+            QMessageBox.warning(self, "Brak parametrów", "W config.toml nie ma pól dla tej zakładki.")
+            return
+
         name = self.filename_input.text().strip()
         if not name:
             name = "cut_" + datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -530,7 +597,8 @@ class MainWindow(QMainWindow):
         output_path = os.path.join(self.tmp_folder, name)
 
         try:
-            stats = generator_adapter.generate_gcode(values, output_path)
+            generate = MODES[self.mode_index][2]
+            stats = generate(values, output_path)
         except Exception as e:
             QMessageBox.critical(self, "Błąd generatora", f"Nie udało się wygenerować G-code:\n{e}")
             return
@@ -748,15 +816,18 @@ class MainWindow(QMainWindow):
         self._set_alarm_indicator(False)
 
     def _save_last_values(self):
-        """Best-effort save of the operator's current table values, so
-        next launch starts from where they left off."""
-        try:
-            values = self._collect_variable_values()
-        except ValueError:
-            return  # don't overwrite a good saved file with invalid data
+        """Best-effort save of the operator's values, so next launch
+        starts from where they left off."""
+        self._store_table_texts()
+        saved = dict(self.last_values)
+        for group in self._groups():
+            try:
+                saved[group] = self._parse_group(group)
+            except ValueError:
+                pass  # keep this group's previous good values
         try:
             with open(LAST_VALUES_PATH, "w", encoding="utf-8") as f:
-                json.dump(values, f, indent=2, ensure_ascii=False)
+                json.dump(saved, f, indent=2, ensure_ascii=False)
         except OSError:
             pass
 

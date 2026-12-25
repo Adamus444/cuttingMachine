@@ -107,40 +107,77 @@ from pathlib import Path
 
 
 # ---------------- EXTERNAL CONFIGURATION ----------------
-# All generator settings live in circleGenConfig.toml instead of this source
-# file. The config is loaded at import time, which also means
-# generator_adapter.py gets a fresh set of config values after reload().
-CONFIG_FILE_CANDIDATES = [
-    Path(__file__).parent.parent / "circleGenConfig.toml",
-    Path(__file__).with_name("circleGenConfig.toml"),
+# Load all generator settings from matching TOML files.
+# Configurations are loaded at import time, so reload() picks up changes.
+
+CONFIG_DIRECTORIES = [
+    Path(__file__).parent.parent,
+    Path(__file__).parent,
 ]
-CONFIG_FILE = next((path for path in CONFIG_FILE_CANDIDATES if path.is_file()), None)
+
+CONFIG_FILENAMES = [
+    "circleGenConfig.toml",
+    "genConfig.toml",
+]
 
 
 def _load_config():
-    """Load generator settings from the external TOML file into this module's globals."""
-    if CONFIG_FILE is None:
-        searched = "\n".join(f"  - {path}" for path in CONFIG_FILE_CANDIDATES)
+    """Load settings from all discovered TOML files into module globals."""
+
+    config_files = [
+        directory / filename
+        for directory in CONFIG_DIRECTORIES
+        for filename in CONFIG_FILENAMES
+        if (directory / filename).is_file()
+    ]
+
+    if not config_files:
+        searched = "\n".join(
+            f"  - {directory / filename}"
+            for directory in CONFIG_DIRECTORIES
+            for filename in CONFIG_FILENAMES
+        )
         raise FileNotFoundError(
-            "Generator configuration file not found. Searched:\n" + searched
+            "Generator configuration files not found. Searched:\n" + searched
         )
 
-    with CONFIG_FILE.open("rb") as f:
-        config = tomllib.load(f)
+    loaded_settings = {}
 
-    settings = config.get("settings", config)
-    if not isinstance(settings, dict):
-        raise ValueError(
-            f"{CONFIG_FILE.name}: expected a [settings] table containing generator variables."
-        )
+    for config_file in config_files:
+        with config_file.open("rb") as f:
+            config = tomllib.load(f)
 
-    for name, value in settings.items():
-        if not name.isupper():
+        settings = config.get("settings", config)
+
+        if not isinstance(settings, dict):
             raise ValueError(
-                f"{CONFIG_FILE.name}: invalid setting '{name}'. "
-                "Generator setting names must match the ALL_CAPS names used by the script."
+                f"{config_file.name}: expected a [settings] table "
+                "containing generator variables."
             )
-        globals()[name] = value
+
+        for name, value in settings.items():
+
+            if not name.isupper():
+                raise ValueError(
+                    f"{config_file.name}: invalid setting '{name}'. "
+                    "Generator setting names must match the ALL_CAPS "
+                    "names used by the script."
+                )
+
+            if name in loaded_settings:
+                previous_file = loaded_settings[name]
+
+                print(
+                    f"WARNING: Configuration conflict!\n"
+                    f"  Variable: {name}\n"
+                    f"  First defined in: {previous_file}\n"
+                    f"  Duplicate found in: {config_file}\n"
+                    f"  Keeping value from: {previous_file}"
+                )
+                continue
+
+            globals()[name] = value
+            loaded_settings[name] = config_file
 
 
 _load_config()
@@ -148,8 +185,7 @@ _load_config()
 
 # ---------------- DERIVED VARIABLES ----------------
 # The leading edge of the stock is parked ORIGIN_Y away from the wire, which
-# is exactly where row Y coordinates are measured from - deriving it here
-# keeps the two from ever drifting apart.
+# is exactly where row Y coordinates are measured from.
 SAFETY_DISTANCE = ORIGIN_Y
 
 

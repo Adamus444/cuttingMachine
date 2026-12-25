@@ -2,7 +2,6 @@
 RECT_WIDTH  = 200.0     # mm, X size of one rectangle
 RECT_HEIGHT = 120.0     # mm, Y size of one rectangle
 
-BLOCK_WIDTH = 1010.0        # mm, full width of the foam block (X)
 ROWS_PER_WINDOW = 1    # rows cut between two feeder pushes
 
 SQUISH_ROOM = 0.0           # mm, material movement tolerance; applied at edges/seams
@@ -29,9 +28,6 @@ OUTPUT_FILE = "rects.gcode"
 SINGLE_WINDOW_ONLY = false
                             # Generate one window only; disables feeder moves and repeated homing
 
-RAIL_LENGTH = 2131.646      # mm, distance between Y0 and Z0 home switches
-
-MATERIAL_LENGTH = 495.0    # mm, total stock length
 
 LEAVE_UNCUT = 0             # mm, stop feeding when this much material remains
 
@@ -45,20 +41,5 @@ SAFETY_BURN_OFF_Y_DISTANCE = 30.0
                             # mm, Y distance moved during wire burn-off
 
 
-CUTTING_TEMP = 11            # %, temperature setting while cutting
-BURN_OFF_TEMP = 26           # %, temperature setting for coating burn-off
-
-TEMP_SET_TIME = 4            # s, wait for temperature to reach target
-BURN_OFF_TIME = 10           # s, burn-off dwell time
-
-COOL_DOWN_TIME = 8            # s, cool-down time from the burn-off
-COOL_DOWN_TIME_FROM_CUT_TEMP = 4
-                            # s, cool-down time from cutting temperature
-
 LEFT_CLEAN_REPEATS = 0       # number of cleaning passes on the left
 RIGHT_CLEAN_REPEATS = 0      # number of cleaning passes on the right
-
-
-Y_AXIS_MAX_LIMIT = 280.0     # mm, absolute mechanical Y travel limit
-                             
-MAX_Z_PUSH = 1839.0          # mm, limits the number of windows 
