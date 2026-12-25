@@ -476,10 +476,24 @@ class MainWindow(QMainWindow):
     def _populate_variable_table(self):
         """Fill the table with the shared rows, then the current mode's."""
         mode = MODES[self.mode_index][0]
-        self.rows = [(group, field) for group in (SHARED, mode) for field in self._group_fields(group)]
+        shared = [(SHARED, field) for field in self._group_fields(SHARED)]
+        own = [(mode, field) for field in self._group_fields(mode)]
+        separator = [(None, None)] if shared and own else []
+        self.rows = shared + separator + own
+        self.var_table.clearSpans()
         self.var_table.setRowCount(0)
         self.var_table.setRowCount(len(self.rows))
         for row, (group, field) in enumerate(self.rows):
+            if field is None:  # separator between shared and mode rows
+                item = QTableWidgetItem(f"▼ {MODES[self.mode_index][1]} ▼")
+                item.setFlags(Qt.ItemIsEnabled)
+                item.setTextAlignment(Qt.AlignCenter)
+                font = item.font()
+                font.setBold(True)
+                item.setFont(font)
+                self.var_table.setItem(row, 0, item)
+                self.var_table.setSpan(row, 0, 1, 2)  # one cell across both columns
+                continue
             label_item = QTableWidgetItem(field["label"])
             label_item.setFlags(Qt.ItemIsEnabled)  # read-only label
             self.var_table.setItem(row, 0, label_item)
@@ -489,6 +503,8 @@ class MainWindow(QMainWindow):
     def _store_table_texts(self):
         """Remember what is typed in the table."""
         for row, (group, field) in enumerate(self.rows):
+            if field is None:
+                continue
             self.table_texts[group][field["name"]] = self.var_table.item(row, 1).text()
 
     def _on_mode_changed(self, index):
@@ -604,7 +620,12 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Błąd generatora", f"Nie udało się wygenerować G-code:\n{e}")
             return
 
-        self._log(f"Wygenerowano nowy plik: {name} {stats}")
+        circles = stats.get("total_circles")
+        windows = stats.get("total_windows")
+        if circles is not None and windows is not None:
+            self._log(f"Wygenerowano nowy plik: {name} ({circles} kół(a), {windows} okno/a)")
+        else:
+            self._log(f"Wygenerowano nowy plik: {name}")
 
         self.filename_input.clear()
         self._navigate_to(self.tmp_folder)  # jump to tmp/ so the operator sees the new file

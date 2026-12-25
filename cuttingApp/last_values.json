@@ -2,12 +2,12 @@
   "shared": {
     "BLOCK_WIDTH": 1020.0,
     "MATERIAL_LENGTH": 500.0,
-    "FEED_RATE": 170,
     "TRAVEL_RATE": 600,
     "Z_FEED_RATE": 150,
     "LEAVE_UNCUT": 10.0
   },
   "circles": {
+    "FEED_RATE": 170,
     "CIRCLE_DIAMETER": 90.0,
     "DIAMETER_OPTIONS": [
       70,
@@ -17,6 +17,7 @@
     ]
   },
   "rects": {
+    "FEED_RATE": 175,
     "RECT_WIDTH": 120.0,
     "RECT_HEIGHT": 120.0
   }

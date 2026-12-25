@@ -41,7 +41,13 @@ default = 2000.0
 type = "float"
 max = 2100
 
-[[variables.shared.fields]]
+[[variables.circles.fields]]
+name = "FEED_RATE"
+label = "Prędkość cięcia (mm/min)"
+default = 170
+type = "int"
+
+[[variables.rects.fields]]
 name = "FEED_RATE"
 label = "Prędkość cięcia (mm/min)"
 default = 170
