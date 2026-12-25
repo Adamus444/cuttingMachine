@@ -35,25 +35,11 @@ min = 950
 max = 1210
 
 [[variables.shared.fields]]
-name = "ROWS_PER_WINDOW"
-label = "Ilość rzedów / pchnięcie"
-default = 1
-type = "int"
-min = 1
-max = 1
-
-[[variables.circles.fields]]
-name = "CIRCLE_DIAMETER"
-label = "Średnica koła (mm)"
-default = 90.0
+name = "MATERIAL_LENGTH"
+label = "Długość materaca (mm)"
+default = 2000.0
 type = "float"
-max = 100
-
-[[variables.circles.fields]]
-name = "DIAMETER_OPTIONS"
-label = "Dostępne średnice wypełniające (mm, po przecinku)"
-default = "80, 70, 60, 50"
-type = "list"
+max = 2100
 
 [[variables.shared.fields]]
 name = "FEED_RATE"
@@ -74,17 +60,23 @@ default = 150
 type = "int"
 
 [[variables.shared.fields]]
-name = "MATERIAL_LENGTH"
-label = "Długość materaca (mm)"
-default = 2000.0
-type = "float"
-max = 2100
-
-[[variables.shared.fields]]
 name = "LEAVE_UNCUT"
 label = "Zostawić niepocięte (mm)"
 default = 300.0
 type = "float"
+
+[[variables.circles.fields]]
+name = "CIRCLE_DIAMETER"
+label = "Średnica koła (mm)"
+default = 90.0
+type = "float"
+max = 100
+
+[[variables.circles.fields]]
+name = "DIAMETER_OPTIONS"
+label = "Dostępne średnice wypełniające (mm, po przecinku)"
+default = "80, 70, 60, 50"
+type = "list"
 
 [[variables.rects.fields]]
 name = "RECT_WIDTH"
@@ -99,6 +91,15 @@ label = "Długość prostokąta (mm)"
 default = 120.0
 type = "float"
 max = 200
+
+
+# [[variables.shared.fields]]
+# name = "ROWS_PER_WINDOW"
+# label = "Ilość rzedów / pchnięcie"
+# default = 1
+# type = "int"
+# min = 1
+# max = 1
 
 
 # [[variables.fields]]

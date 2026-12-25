@@ -590,7 +590,7 @@ def generate_gcode():
 
     # ---- normal feeder-driven full-block behaviour below ----
     rail_gap = RAIL_LENGTH - MATERIAL_LENGTH
-    unusable_space = rail_gap - Y_AXIS_MAX_LIMIT
+    unusable_space = MAX_Z_PUSH - MATERIAL_LENGTH
     initial_push = rail_gap - SAFETY_DISTANCE
 
     if initial_push < 0:
@@ -601,8 +601,8 @@ def generate_gcode():
         )
 
     lines.append(f"; RAIL_LENGTH={RAIL_LENGTH}mm MATERIAL_LENGTH={MATERIAL_LENGTH}mm "
-                 f"Y_AXIS_MAX_LIMIT={Y_AXIS_MAX_LIMIT}mm -> unusable dead space at load "
-                 f"= {unusable_space:.3f}mm (informational only, not a cutting limit)")
+                 f"Y_AXIS_MAX_LIMIT={Y_AXIS_MAX_LIMIT}mm, unusable dead space at load "
+                 f"= {MAX_Z_PUSH:.3f}mm (MAX_Z_PUSH)")
     lines.append(f"; initial feed push = {initial_push:.3f}mm, "
                  f"per-window feed push = {window_push:.3f}mm "
                  f"(the first one is {SQUISH_ROOM:g}mm longer, for the first-window Y inset)")

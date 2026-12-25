@@ -1,11 +1,10 @@
 {
   "shared": {
     "BLOCK_WIDTH": 1020.0,
-    "ROWS_PER_WINDOW": 1,
+    "MATERIAL_LENGTH": 500.0,
     "FEED_RATE": 170,
     "TRAVEL_RATE": 600,
     "Z_FEED_RATE": 150,
-    "MATERIAL_LENGTH": 1047.0,
     "LEAVE_UNCUT": 10.0
   },
   "circles": {
@@ -18,7 +17,7 @@
     ]
   },
   "rects": {
-    "RECT_WIDTH": 200.0,
+    "RECT_WIDTH": 120.0,
     "RECT_HEIGHT": 120.0
   }
 }

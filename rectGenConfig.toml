@@ -10,9 +10,6 @@ CUT_OFF_MARGIN = 40.0       # mm, extra length for the final right-edge cut
 
 RECTS_PER_CLEAN = 4       # rects per sweep before an in-place wire cleaning
                             # Set 0 to disable periodic cleaning
-# X_GAP = 0.0                 # mm, extra clearance between main circles
-
-# Y_GAP = 2.0                 # mm, extra row-to-row spacing
 
 Y_GAP_WINDOW = 0.0          # mm, extra clearance at each window seam
 

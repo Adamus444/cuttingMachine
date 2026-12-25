@@ -39,7 +39,7 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QComboBox, QTextEdit, QMessageBox, QHeaderView,
     QAbstractItemView, QLineEdit, QTabBar,
 )
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, QEvent
 from PySide6.QtGui import QShortcut, QKeySequence
 import serial.tools.list_ports
 
@@ -311,7 +311,8 @@ class MainWindow(QMainWindow):
         self.var_table = QTableWidget()
         self.var_table.setColumnCount(2)
         self.var_table.setHorizontalHeaderLabels(["Parametr", "Wartość"])
-        self.var_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        self.var_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Fixed)
+        self.var_table.viewport().installEventFilter(self)  # keeps the 60/40 split
         self.var_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         # Default Qt behavior also starts editing on a plain keystroke
         # (AnyKeyPressed) and wipes the cell's existing text with just
@@ -603,12 +604,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Błąd generatora", f"Nie udało się wygenerować G-code:\n{e}")
             return
 
-        circles = stats.get("total_circles")
-        windows = stats.get("total_windows")
-        if circles is not None and windows is not None:
-            self._log(f"Wygenerowano nowy plik: {name} ({circles} kół(a), {windows} okno/a)")
-        else:
-            self._log(f"Wygenerowano nowy plik: {name}")
+        self._log(f"Wygenerowano nowy plik: {name} {stats}")
 
         self.filename_input.clear()
         self._navigate_to(self.tmp_folder)  # jump to tmp/ so the operator sees the new file
@@ -830,6 +826,11 @@ class MainWindow(QMainWindow):
                 json.dump(saved, f, indent=2, ensure_ascii=False)
         except OSError:
             pass
+
+    def eventFilter(self, obj, event):
+        if obj is self.var_table.viewport() and event.type() == QEvent.Resize:
+            self.var_table.setColumnWidth(0, int(event.size().width() * 0.6))
+        return super().eventFilter(obj, event)
 
     def closeEvent(self, event):
         self._save_last_values()

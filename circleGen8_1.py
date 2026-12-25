@@ -773,7 +773,7 @@ def generate_gcode():
 
     # ---- normal feeder-driven full-block behaviour below ----
     rail_gap = RAIL_LENGTH - MATERIAL_LENGTH
-    unusable_space = rail_gap - Y_AXIS_MAX_LIMIT
+    unusable_space = MAX_Z_PUSH - MATERIAL_LENGTH
     initial_push = rail_gap - SAFETY_DISTANCE
 
     if initial_push < 0:
