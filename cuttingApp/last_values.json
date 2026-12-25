@@ -1,21 +1,16 @@
 {
-  "shared": {
-    "BLOCK_WIDTH": 1000.0,
-    "ROWS_PER_WINDOW": 1,
-    "FEED_RATE": 170,
-    "TRAVEL_RATE": 400,
-    "Z_FEED_RATE": 150,
-    "MATERIAL_LENGTH": 2000.0,
-    "LEAVE_UNCUT": 300.0
-  },
-  "circles": {
-    "CIRCLE_DIAMETER": 90.0,
-    "DIAMETER_OPTIONS": [
-      80,
-      70,
-      60,
-      50
-    ]
-  },
-  "rects": {}
+  "BLOCK_WIDTH": 1020.0,
+  "ROWS_PER_WINDOW": 1,
+  "CIRCLE_DIAMETER": 90.0,
+  "DIAMETER_OPTIONS": [
+    70,
+    60,
+    80,
+    50
+  ],
+  "FEED_RATE": 170,
+  "TRAVEL_RATE": 600,
+  "Z_FEED_RATE": 150,
+  "MATERIAL_LENGTH": 1047.0,
+  "LEAVE_UNCUT": 10.0
 }

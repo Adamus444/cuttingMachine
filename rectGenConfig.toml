@@ -14,7 +14,7 @@ RECTS_PER_CLEAN = 4       # rects per sweep before an in-place wire cleaning
 
 # Y_GAP = 2.0                 # mm, extra row-to-row spacing
 
-Y_GAP_WINDOW = 2.0          # mm, extra clearance at each window seam
+Y_GAP_WINDOW = 0.0          # mm, extra clearance at each window seam
 
 FEED_RATE = 170             # mm/min, cutting speed
 TRAVEL_RATE = 600           # mm/min, non-cutting travel speed
@@ -28,13 +28,16 @@ OUTPUT_FILE = "rects.gcode"
 SINGLE_WINDOW_ONLY = false
                             # Generate one window only; disables feeder moves and repeated homing
 
+RAIL_LENGTH = 2131.646      # mm, distance between Y0 and Z0 home switches
 
-LEAVE_UNCUT = 0             # mm, stop feeding when this much material remains
+MATERIAL_LENGTH = 495.0    # mm, total stock length
+
+LEAVE_UNCUT = 900             # mm, stop feeding when this much material remains
 
 Z_FEED_RATE = 200            # mm/min, feeder speed
 
 
-SAFETY_BURN_OFF_X_DISTANCE = 1050.0
+SAFETY_BURN_OFF_X_DISTANCE = 1060.0
                             # mm, X position used for the regular right-side wire burn-off
 
 SAFETY_BURN_OFF_Y_DISTANCE = 30.0
