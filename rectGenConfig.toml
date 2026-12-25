@@ -28,11 +28,7 @@ OUTPUT_FILE = "rects.gcode"
 SINGLE_WINDOW_ONLY = false
                             # Generate one window only; disables feeder moves and repeated homing
 
-RAIL_LENGTH = 2131.646      # mm, distance between Y0 and Z0 home switches
-
-MATERIAL_LENGTH = 495.0    # mm, total stock length
-
-LEAVE_UNCUT = 900             # mm, stop feeding when this much material remains
+LEAVE_UNCUT = 0             # mm, stop feeding when this much material remains
 
 Z_FEED_RATE = 200            # mm/min, feeder speed
 
